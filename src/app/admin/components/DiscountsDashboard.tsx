@@ -46,7 +46,10 @@ export default function DiscountsDashboard() {
     };
 
     useEffect(() => {
-        fetchCoupons();
+        const load = async () => {
+            await fetchCoupons();
+        };
+        load();
     }, []);
 
     const toggleActive = async (id: string, currentUses: number, maxUses: number, currentActive: boolean) => {
