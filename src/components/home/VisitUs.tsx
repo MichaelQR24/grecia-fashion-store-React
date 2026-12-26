@@ -9,7 +9,7 @@ export default function VisitUs() {
                         <span className="text-grecia-accent text-xs tracking-widest font-bold uppercase">Nuestra Boutique</span>
                         <h2 className="text-4xl font-serif font-bold mt-4 text-white mb-6">Tu Figura, Nuestra Prioridad.</h2>
                         <p className="text-gray-400 leading-relaxed mb-6 font-light text-lg">
-                            En <span className="font-serif italic text-grecia-accent font-bold">Grecia Fashion Store</span>, traemos lo mejor de la moda colombiana directamente a New Jersey. Fajas, levanta cola y prendas diseñadas para brindarte la horma perfecta y hacerte sentir imparable.
+                            En <span className="font-serif italic text-grecia-accent font-bold">Grecia Fashion Store</span>, traemos jeans colombianos directamente a New Jersey. Visítanos y pruébate el tuyo.
                         </p>
 
                         <div className="bg-[#111111] p-6 rounded-lg border border-gray-800 hover:border-grecia-accent transition duration-300">

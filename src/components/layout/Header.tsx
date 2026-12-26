@@ -158,9 +158,7 @@ export default function Header() {
 
           {/* DESKTOP LEFT: Navigation Tabs */}
           <nav className="hidden md:flex flex-1 space-x-8 items-center justify-start">
-            <Link href="#categories" className="text-xs font-semibold text-gray-300 hover:text-grecia-accent tracking-widest uppercase transition">Líneas</Link>
-            <Link href="#store" className="text-xs font-semibold text-grecia-accent hover:text-white tracking-widest uppercase transition">Catálogo</Link>
-            <Link href="#testimonials" className="text-xs font-semibold text-gray-300 hover:text-grecia-accent tracking-widest uppercase transition">Reseñas</Link>
+            <Link href="#store" className="text-xs font-semibold text-grecia-accent hover:text-white tracking-widest uppercase transition">Jeans</Link>
             <Link href="#visit-us" className="text-xs font-semibold text-gray-300 hover:text-grecia-accent tracking-widest uppercase transition">Visítanos</Link>
           </nav>
 
@@ -234,9 +232,7 @@ export default function Header() {
             <i className="fas fa-times"></i>
           </button>
           <Link href="#home" className="text-2xl font-serif text-white hover:text-grecia-accent transition" onClick={() => setMobileMenuOpen(false)}>Inicio</Link>
-          <Link href="#categories" className="text-2xl font-serif text-white hover:text-grecia-accent transition" onClick={() => setMobileMenuOpen(false)}>Líneas</Link>
-          <Link href="#store" className="text-2xl font-serif text-white hover:text-grecia-accent transition" onClick={() => setMobileMenuOpen(false)}>Catálogo</Link>
-          <Link href="#testimonials" className="text-2xl font-serif text-white hover:text-grecia-accent transition" onClick={() => setMobileMenuOpen(false)}>Reseñas</Link>
+          <Link href="#store" className="text-2xl font-serif text-white hover:text-grecia-accent transition" onClick={() => setMobileMenuOpen(false)}>Jeans</Link>
           <Link href="#visit-us" className="text-2xl font-serif text-white hover:text-grecia-accent transition" onClick={() => setMobileMenuOpen(false)}>Visítanos</Link>
 
           {userRole ? (

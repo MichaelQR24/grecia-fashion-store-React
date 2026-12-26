@@ -5,10 +5,12 @@ import Image from "next/image";
 import { useCartStore } from "@/store/useCartStore";
 import { useProductStore } from "@/store/useProductStore";
 import { Product } from "@/types";
-import { ONLINE_PAYMENTS_ENABLED, priceInquiryMessage, whatsappUrl } from "@/lib/storeConfig";
+import PhotoPlaceholder from "@/components/ui/PhotoPlaceholder";
+import { hasRealPhoto, isFeaturedCategory, ONLINE_PAYMENTS_ENABLED, priceInquiryMessage, whatsappUrl } from "@/lib/storeConfig";
 
 export default function Store() {
-    const { products } = useProductStore();
+    const { products: allProducts, isLoaded } = useProductStore();
+    const products = allProducts.filter(p => isFeaturedCategory(p.category));
     const { addToCart } = useCartStore();
     const [activeCategory, setActiveCategory] = useState<string>("Ver Todo");
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -31,15 +33,15 @@ export default function Store() {
             <div className="container mx-auto px-6">
                 <div className="text-center mb-12">
                     <span className="text-grecia-accent text-[10px] md:text-xs tracking-[0.3em] font-bold uppercase flex items-center justify-center gap-3 mb-3">
-                        <span className="w-8 h-[1px] bg-grecia-accent/50"></span> Explorar Colecciones <span className="w-8 h-[1px] bg-grecia-accent/50"></span>
+                        <span className="w-8 h-[1px] bg-grecia-accent/50"></span> Moda colombiana <span className="w-8 h-[1px] bg-grecia-accent/50"></span>
                     </span>
                     <h2 className="text-4xl md:text-5xl font-serif font-light mt-2 text-white tracking-wide">
-                        Nuestro <span className="italic text-gray-400 font-medium">Catálogo</span>
+                        Nuestros <span className="italic text-gray-400 font-medium">Jeans</span>
                     </h2>
                 </div>
 
                 {/* Filtro de Categorías */}
-                <div className="flex flex-wrap justify-center gap-2 mb-16 max-w-4xl mx-auto">
+                {categories.length > 2 && <div className="flex flex-wrap justify-center gap-2 mb-16 max-w-4xl mx-auto">
                     {categories.map(cat => (
                         <button
                             key={cat}
@@ -52,22 +54,27 @@ export default function Store() {
                             {cat}
                         </button>
                     ))}
-                </div>
+                </div>}
+
+                {isLoaded && products.length === 0 && (
+                    <p className="text-center text-gray-400">Muy pronto verás aquí nuestros jeans. Mientras tanto, escríbenos por WhatsApp.</p>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
                     {filteredProducts.map((product) => {
                         const isOutOfStock = product.stock <= 0;
+                        const hasPhoto = hasRealPhoto(product.image);
 
                         return (
                             <div key={product.id} className="group relative transition duration-[1.5s] animate-fade-in-up flex flex-col">
-                                <div className="relative overflow-hidden mb-5 bg-[#0a0a0a] aspect-[3/4] rounded-[2rem] shadow-xl hover:shadow-[0_20px_40px_rgba(221,167,165,0.08)] transition-all duration-700 cursor-pointer" onClick={() => setSelectedImage(product.image)}>
-                                    <Image
+                                <div className={`relative overflow-hidden mb-5 bg-[#0a0a0a] aspect-[3/4] rounded-[2rem] shadow-xl hover:shadow-[0_20px_40px_rgba(221,167,165,0.08)] transition-all duration-700 ${hasPhoto ? 'cursor-pointer' : ''}`} onClick={() => hasPhoto && setSelectedImage(product.image)}>
+                                    {hasPhoto ? <Image
                                         src={product.image}
                                         alt={product.name}
                                         fill
                                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                                         className={`object-cover transition duration-[1.5s] ease-[cubic-bezier(0.16,1,0.3,1)] ${isOutOfStock ? 'grayscale opacity-30' : 'group-hover:scale-105 opacity-90 group-hover:opacity-100'}`}
-                                    />
+                                    /> : <PhotoPlaceholder />}
 
                                     <div className="absolute inset-0 bg-black/5 group-hover:bg-[#4a2e2d]/20 transition duration-700 z-10 pointer-events-none mix-blend-multiply"></div>
                                     <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-700 z-10 pointer-events-none"></div>
@@ -104,7 +111,7 @@ export default function Store() {
                                         </div>
                                     )}
 
-                                    {!isOutOfStock && (
+                                    {!isOutOfStock && hasPhoto && (
                                         <div className="absolute inset-x-0 bottom-0 p-4 opacity-0 group-hover:opacity-100 transition-all duration-500 z-20 flex justify-end pointer-events-none">
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setSelectedImage(product.image); }}
@@ -120,18 +127,6 @@ export default function Store() {
                                 <div className="text-center px-1 flex-grow flex flex-col justify-between">
                                     <div>
                                         <h3 className="font-sans font-medium text-gray-200 text-sm md:text-[15px] mb-1 hover:text-white cursor-pointer transition tracking-wide">{product.name}</h3>
-
-                                        {/* SOCIAL PROOF / REVIEWS (Idea 3) */}
-                                        <div className="flex justify-center items-center gap-1 mb-2">
-                                            <div className="flex text-[#FFC107] text-[9px]">
-                                                <i className="fas fa-star"></i>
-                                                <i className="fas fa-star"></i>
-                                                <i className="fas fa-star"></i>
-                                                <i className="fas fa-star"></i>
-                                                <i className="fas fa-star-half-alt"></i>
-                                            </div>
-                                            <span className="text-[10px] text-gray-500 ml-1">(4.9)</span>
-                                        </div>
 
                                         <div className="flex justify-center items-center gap-3 mb-3">
                                             {ONLINE_PAYMENTS_ENABLED && <span className="text-white font-serif italic text-lg">${product.price}</span>}

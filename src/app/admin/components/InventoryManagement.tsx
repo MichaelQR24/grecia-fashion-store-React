@@ -22,7 +22,7 @@ export default function InventoryManagement() {
     const [editingId, setEditingId] = useState<string | null>(null);
     const [name, setName] = useState("");
     const [price, setPrice] = useState("");
-    const [category, setCategory] = useState("Control");
+    const [category, setCategory] = useState("Jeans Levanta Cola");
     const [stock, setStock] = useState("");
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [selectedColors, setSelectedColors] = useState<string[]>([]);

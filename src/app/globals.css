@@ -142,6 +142,13 @@
     transform: translateY(0);
   }
 
+  .denim-bg {
+    background-color: #1b2a41;
+    background-image:
+      radial-gradient(ellipse at 50% 35%, rgba(94, 128, 173, 0.45), transparent 70%),
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 4px);
+  }
+
   .float-wa {
     position: fixed;
     width: 60px;

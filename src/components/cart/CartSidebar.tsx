@@ -5,7 +5,8 @@ import { useCartStore } from "@/store/useCartStore";
 import { useState } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
-import { ONLINE_PAYMENTS_ENABLED, priceInquiryMessage, whatsappUrl } from "@/lib/storeConfig";
+import PhotoPlaceholder from "@/components/ui/PhotoPlaceholder";
+import { hasRealPhoto, ONLINE_PAYMENTS_ENABLED, priceInquiryMessage, whatsappUrl } from "@/lib/storeConfig";
 
 interface CartSidebarProps {
     isOpen: boolean;
@@ -100,7 +101,9 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                                         <i className="fas fa-times"></i>
                                     </button>
 
-                                    <Image src={item.image} alt={item.name} width={80} height={96} className="object-cover rounded border border-gray-800" />
+                                    {hasRealPhoto(item.image)
+                                        ? <Image src={item.image} alt={item.name} width={80} height={96} className="object-cover rounded border border-gray-800" />
+                                        : <div className="relative w-20 h-24 shrink-0 rounded overflow-hidden border border-gray-800"><PhotoPlaceholder compact /></div>}
 
                                     <div className="flex-1 flex flex-col justify-between py-1">
                                         <div>

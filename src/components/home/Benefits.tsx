@@ -8,7 +8,7 @@ export default function Benefits() {
         {
             icon: "fas fa-heart",
             title: "Horma Perfecta",
-            description: "Nuestros diseños exclusivos, fajas y jeans Push-Up están creados para realzar tu belleza natural."
+            description: "Nuestros jeans colombianos están creados para realzar tu figura natural."
         },
         {
             icon: "fas fa-truck-fast",

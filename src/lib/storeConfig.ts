@@ -24,3 +24,15 @@ export function priceInquiryMessage(items: { name: string; quantity: number }[])
     const list = items.map((item) => `• ${item.quantity} x *${item.name.trim()}*`).join('\n');
     return `¡Hola, Grecia Fashion Store! Me interesan estos productos:\n${list}\n\n¿Me puede indicar el precio, las tallas y los colores disponibles?`;
 }
+
+/** La tienda pública solo muestra las categorías que empiezan así. Cadena vacía = mostrar todo. */
+export const FEATURED_CATEGORY_PREFIX = 'jean';
+
+export function isFeaturedCategory(category: string): boolean {
+    return category.trim().toLowerCase().startsWith(FEATURED_CATEGORY_PREFIX);
+}
+
+/** Las fotos de Unsplash son de muestra; las reales se suben desde el panel y viven en Supabase. */
+export function hasRealPhoto(imageUrl: string | null | undefined): imageUrl is string {
+    return !!imageUrl && !imageUrl.startsWith('https://images.unsplash.com/');
+}

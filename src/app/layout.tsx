@@ -21,8 +21,8 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "Grecia Fashion Store | Boutique",
-  description: "Boutique Exclusiva de moda para mujeres en New Jersey",
+  title: "Jeans colombianos en New Jersey | Grecia Fashion Store",
+  description: "Jeans colombianos para mujer en Kearny, New Jersey. Consulta precio, tallas y colores por WhatsApp.",
 };
 
 export default function RootLayout({
