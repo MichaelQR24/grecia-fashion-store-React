@@ -11,6 +11,9 @@ export default function InventoryManagement() {
 
     // Colores base para la boutique y estado para los dinámicos
     const [availableColors, setAvailableColors] = useState([
+        { id: 'azul-claro', hex: '#A9C4DE', label: 'Azul claro' },
+        { id: 'azul-medio', hex: '#4F7CAC', label: 'Azul medio' },
+        { id: 'azul-oscuro', hex: '#1F3252', label: 'Azul oscuro' },
         { id: 'negro', hex: '#111111', label: 'Negro Ébano' },
         { id: 'blanco', hex: '#F3F4F6', label: 'Blanco Nieve' },
         { id: 'beige', hex: '#D2B48C', label: 'Beige Piel' },
@@ -26,6 +29,8 @@ export default function InventoryManagement() {
     const [stock, setStock] = useState("");
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [selectedColors, setSelectedColors] = useState<string[]>([]);
+
+    const [sizes, setSizes] = useState("");
 
     // Banderas / Colecciones
     const [isOffer, setIsOffer] = useState(false);
@@ -43,6 +48,7 @@ export default function InventoryManagement() {
         setCategory(product.category);
         setStock(String(product.stock));
         setSelectedColors(product.colors || []);
+        setSizes((product.sizes || []).join(", "));
         setIsOffer(product.is_offer || false);
         setIsNew(product.is_new || false);
         setIsBestseller(product.is_bestseller || false);
@@ -51,7 +57,7 @@ export default function InventoryManagement() {
 
     const handleCancelEdit = () => {
         setEditingId(null);
-        setName(""); setPrice(""); setStock(""); setImageFile(null); setSelectedColors([]);
+        setName(""); setPrice(""); setStock(""); setImageFile(null); setSelectedColors([]); setSizes("");
         setIsOffer(false); setIsNew(false); setIsBestseller(false);
         setIsSuccess(false);
     };
@@ -126,6 +132,7 @@ export default function InventoryManagement() {
             stock: Number(stock),
             image: finalImageUrl,
             colors: selectedColors,
+            sizes: [...new Set(sizes.split(",").map(s => s.trim()).filter(Boolean))],
             is_offer: isOffer,
             is_new: isNew,
             is_bestseller: isBestseller
@@ -145,7 +152,7 @@ export default function InventoryManagement() {
             if (editingId) setEditingId(null);
 
             // Reset Form fields
-            setName(""); setPrice(""); setStock(""); setImageFile(null); setSelectedColors([]);
+            setName(""); setPrice(""); setStock(""); setImageFile(null); setSelectedColors([]); setSizes("");
             setIsOffer(false); setIsNew(false); setIsBestseller(false);
 
             // Reset file input UI manually
@@ -224,6 +231,15 @@ export default function InventoryManagement() {
                                         className="w-full bg-[#111] border border-gray-800 text-white px-4 py-3 text-sm focus:border-grecia-accent/50 focus:bg-[#151515] outline-none transition"
                                         placeholder="10" />
                                 </div>
+                            </div>
+
+                            <div>
+                                <label htmlFor="product-sizes" className="block text-[10px] uppercase font-bold text-gray-500 tracking-widest mb-2">Tallas disponibles</label>
+                                <input
+                                    id="product-sizes" type="text" value={sizes} onChange={e => setSizes(e.target.value)}
+                                    className="w-full bg-[#111] border border-gray-800 text-white px-4 py-3 text-sm focus:border-grecia-accent/50 focus:bg-[#151515] outline-none transition placeholder-gray-700"
+                                    placeholder="Separadas por comas: 6, 8, 10, 12"
+                                />
                             </div>
 
                             <div>

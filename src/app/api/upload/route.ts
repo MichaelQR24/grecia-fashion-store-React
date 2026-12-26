@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { supabasePublic } from '@/lib/supabase';
 import { createClient } from '@/utils/supabase/server';
 import { isAdmin } from '@/lib/permissions';
 
@@ -13,14 +12,15 @@ async function verifyAdmin() {
     if (!isAdmin(user)) {
         return { error: 'Privilegios insuficientes.' };
     }
-    return { success: true };
+    return { supabase };
 }
 
 export async function POST(request: Request) {
     try {
         // 1. Verificar Seguridad: Solo administradores pueden subir fotos al bucket
         const auth = await verifyAdmin();
-        if (auth.error) return NextResponse.json({ success: false, message: auth.error }, { status: 401 });
+        if (!auth.supabase) return NextResponse.json({ success: false, message: auth.error }, { status: 401 });
+        const { supabase } = auth;
 
         // 2. Extraer el archivo de la petición
         const formData = await request.formData();
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
         const filePath = `public/${fileName}`;
 
         // 4. Subir a Supabase Storage (Bucket: 'products')
-        const { error: uploadError } = await supabasePublic.storage
+        const { error: uploadError } = await supabase.storage
             .from('products')
             .upload(filePath, file, {
                 cacheControl: '3600',
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
         }
 
         // 5. Obtener la URL Pública absoluta generada por Supabase
-        const { data: publicUrlData } = supabasePublic.storage
+        const { data: publicUrlData } = supabase.storage
             .from('products')
             .getPublicUrl(filePath);
 

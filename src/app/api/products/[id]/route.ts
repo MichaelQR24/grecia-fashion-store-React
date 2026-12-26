@@ -37,6 +37,7 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
                 stock: Number(updates.stock),
                 image: updates.image,
                 colors: updates.colors || [],
+                sizes: updates.sizes || [],
                 is_bestseller: updates.is_bestseller || false,
                 is_new: updates.is_new || false,
                 is_offer: updates.is_offer || false
