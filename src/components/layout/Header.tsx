@@ -8,6 +8,7 @@ import { useCartStore } from "@/store/useCartStore";
 import CartSidebar from "@/components/cart/CartSidebar";
 import { createClient } from "@/utils/supabase/client";
 import { usePathname } from "next/navigation";
+import { FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/storeConfig";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -133,10 +134,10 @@ export default function Header() {
         {/* Top Banner (Desaparece al Scrollear) */}
         <div className={`bg-grecia-accent text-white flex justify-between items-center font-medium tracking-wider uppercase transition-all duration-500 overflow-hidden ${isScrolled ? "h-0 opacity-0" : "h-8 md:h-10 px-4 opacity-100"}`}>
           <div className="hidden md:flex gap-4">
-            <a href="https://www.instagram.com/greciafashionstore/" target="_blank" rel="noopener noreferrer" className="hover:text-black transition text-xs">
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-black transition text-xs" aria-label="Instagram">
               <i className="fab fa-instagram"></i>
             </a>
-            <a href="https://www.facebook.com/GreciaFashionStore" target="_blank" rel="noopener noreferrer" className="hover:text-black transition text-xs">
+            <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="hover:text-black transition text-xs" aria-label="Facebook">
               <i className="fab fa-facebook-f"></i>
             </a>
           </div>

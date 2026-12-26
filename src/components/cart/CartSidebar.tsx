@@ -5,6 +5,7 @@ import { useCartStore } from "@/store/useCartStore";
 import { useState } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
+import { ONLINE_PAYMENTS_ENABLED, priceInquiryMessage, whatsappUrl } from "@/lib/storeConfig";
 
 interface CartSidebarProps {
     isOpen: boolean;
@@ -13,7 +14,7 @@ interface CartSidebarProps {
 
 export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
     const { user } = useAuthStore();
-    const { cart, removeFromCart, updateCartItemQuantity, clearCart } = useCartStore();
+    const { cart, removeFromCart, updateCartItemQuantity } = useCartStore();
     const [isStripeLoading, setIsStripeLoading] = useState(false);
     const [termsAccepted, setTermsAccepted] = useState(false);
 
@@ -61,25 +62,8 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
         }
     };
 
-    // ---------------------------------------------
-    // 2. MANEJADORES DE PAGO WHATSAPP
-    // ---------------------------------------------
-    const handleWhatsAppCheckout = () => {
-        if (cart.length === 0) return;
-        if (!termsAccepted) {
-            toast.error("Debes aceptar los Términos y Condiciones (Corporate Compliance) antes de proceder.");
-            return;
-        }
-        const phone = "1234567890"; // Reemplazar
-        let message = "Hola Grecia Fashion Store! 👋%0AQuiero realizar el siguiente pedido manual:%0A%0A";
-        cart.forEach((item, index) => {
-            message += `${index + 1}. *${item.name}* (${item.quantity}x)%0A`;
-        });
-        message += `%0A*Total: $${subtotal.toFixed(2)}*%0A`;
-        window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
-        clearCart();
-        onClose();
-    };
+    // La bolsa no se vacía: la clienta puede volver si no llegó a enviar el mensaje.
+    const inquiryUrl = whatsappUrl(priceInquiryMessage(cart));
 
     return (
         <>
@@ -130,7 +114,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                                                 <span className="text-white text-xs font-bold w-4 text-center">{item.quantity}</span>
                                                 <button onClick={() => updateCartItemQuantity(item.id, item.quantity + 1)} className="text-gray-400 hover:text-white transition w-5 text-center" aria-label={`Aumentar cantidad de ${item.name}`}>+</button>
                                             </div>
-                                            <span className="text-white font-bold text-sm">${(item.price * item.quantity).toFixed(2)}</span>
+                                            {ONLINE_PAYMENTS_ENABLED && <span className="text-white font-bold text-sm">${(item.price * item.quantity).toFixed(2)}</span>}
                                         </div>
                                     </div>
                                 </div>
@@ -139,8 +123,25 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                     )}
                 </div>
 
+                {/* Modo catálogo: consulta por WhatsApp, sin cuenta ni pago */}
+                {!ONLINE_PAYMENTS_ENABLED && cart.length > 0 && (
+                    <div className="p-6 border-t border-gray-800 bg-[#0a0a0a]">
+                        <p className="text-xs text-gray-300 text-center mb-4">
+                            Te confirmamos precio, tallas y entrega por WhatsApp.
+                        </p>
+                        <a
+                            href={inquiryUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-full bg-[#25D366] text-black py-3.5 font-bold hover:bg-[#1ebe5b] transition flex items-center justify-center gap-2 rounded text-sm"
+                        >
+                            <i className="fab fa-whatsapp text-lg"></i> Consultar por WhatsApp
+                        </a>
+                    </div>
+                )}
+
                 {/* Zona de Cobro */}
-                {cart.length > 0 && (
+                {ONLINE_PAYMENTS_ENABLED && cart.length > 0 && (
                     <div className="p-6 border-t border-gray-800 bg-[#0a0a0a]">
                         <div className="flex justify-between mb-2 text-sm text-gray-400">
                             <span>Subtotal:</span>
@@ -241,12 +242,14 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                                 </div>
 
                                 {/* PAGO CON TARJETA DE CRÉDITO (STRIPE) */}
-                                <button
-                                    onClick={handleWhatsAppCheckout}
+                                <a
+                                    href={inquiryUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="w-full bg-transparent border border-gray-700 text-gray-300 py-2.5 hover:bg-[#25D366] hover:text-white hover:border-[#25D366] transition flex items-center justify-center gap-2 rounded text-[11px] uppercase tracking-widest"
                                 >
                                     <i className="fab fa-whatsapp text-sm"></i> Reservar vía WhatsApp
-                                </button>
+                                </a>
                             </div>
                         )}
 

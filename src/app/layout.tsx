@@ -5,6 +5,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Toaster } from "react-hot-toast";
 import SentryInitializer from "@/components/SentryInitializer";
+import { whatsappUrl } from "@/lib/storeConfig";
 
 const playfair = Playfair_Display({
   variable: "--font-serif",
@@ -47,7 +48,7 @@ export default function RootLayout({
         <Footer />
 
         {/* Botón Flotante WhatsApp */}
-        <a href="https://wa.me/15512538886?text=Hola,%20quisiera%20asesoría%20sobre%20Grecia%20Fashion" target="_blank" rel="noopener noreferrer" className="float-wa" title="Asesoría Personalizada">
+        <a href={whatsappUrl("Hola, quisiera asesoría sobre Grecia Fashion")} target="_blank" rel="noopener noreferrer" className="float-wa" title="Asesoría Personalizada" aria-label="Escribir por WhatsApp">
           <i className="fab fa-whatsapp text-2xl"></i>
         </a>
       </body>

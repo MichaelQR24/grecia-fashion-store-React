@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useCartStore } from "@/store/useCartStore";
 import { useProductStore } from "@/store/useProductStore";
 import { Product } from "@/types";
+import { ONLINE_PAYMENTS_ENABLED, priceInquiryMessage, whatsappUrl } from "@/lib/storeConfig";
 
 export default function Store() {
     const { products } = useProductStore();
@@ -133,7 +134,7 @@ export default function Store() {
                                         </div>
 
                                         <div className="flex justify-center items-center gap-3 mb-3">
-                                            <span className="text-white font-serif italic text-lg">${product.price}</span>
+                                            {ONLINE_PAYMENTS_ENABLED && <span className="text-white font-serif italic text-lg">${product.price}</span>}
                                             {/* <p className="text-[#D2B48C] font-serif italic text-lg opacity-90">${product.price}</p> */} {/* This line was commented out as it seemed like a duplicate price display */}
                                         </div>
                                     </div>
@@ -161,6 +162,16 @@ export default function Store() {
                                             </span>
                                         </div>
 
+                                        {!ONLINE_PAYMENTS_ENABLED && !isOutOfStock && (
+                                            <a
+                                                href={whatsappUrl(priceInquiryMessage([{ name: product.name, quantity: 1 }]))}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="block w-full bg-[#25D366] text-black py-3 mb-2 font-bold text-[10px] uppercase tracking-[0.15em] hover:bg-[#1ebe5b] transition-all duration-300 rounded-lg shadow-lg"
+                                                aria-label={`Consultar el precio de ${product.name} por WhatsApp`}>
+                                                <i className="fab fa-whatsapp mr-2 text-sm"></i> Consultar Precio
+                                            </a>
+                                        )}
                                         {!isOutOfStock ? (
                                             <button
                                                 onClick={() => handleAddToCart(product)}

@@ -1,3 +1,5 @@
+import { FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/storeConfig";
+
 export default function VisitUs() {
     return (
         <section id="visit-us" className="py-20 bg-[#0a0a0a] border-t border-gray-900">
@@ -26,10 +28,10 @@ export default function VisitUs() {
                                 <div>
                                     <h4 className="font-bold text-white font-serif mb-2 text-sm">Nuestras Redes</h4>
                                     <div className="flex gap-3">
-                                        <a href="https://www.instagram.com/greciafashionstore/" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 hover:bg-grecia-accent hover:text-white transition group border border-gray-800 hover:border-transparent">
+                                        <a aria-label="Instagram" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 hover:bg-grecia-accent hover:text-white transition group border border-gray-800 hover:border-transparent">
                                             <i className="fab fa-instagram text-sm group-hover:scale-110 transition duration-300"></i>
                                         </a>
-                                        <a href="https://www.facebook.com/GreciaFashionStore" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 hover:bg-blue-600 hover:text-white transition group border border-gray-800 hover:border-transparent">
+                                        <a aria-label="Facebook" href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 hover:bg-blue-600 hover:text-white transition group border border-gray-800 hover:border-transparent">
                                             <i className="fab fa-facebook-f text-sm group-hover:scale-110 transition duration-300"></i>
                                         </a>
                                     </div>

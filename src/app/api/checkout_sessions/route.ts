@@ -4,6 +4,7 @@ import * as Sentry from '@sentry/nextjs';
 import { createClient } from '@/utils/supabase/server';
 import { upstashRateLimit } from '@/lib/upstashRateLimit';
 import type { CartItemRequest } from '@/types';
+import { ONLINE_PAYMENTS_ENABLED } from '@/lib/storeConfig';
 
 export const runtime = 'edge';
 
@@ -12,6 +13,10 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
 });
 
 export async function POST(req: Request) {
+    if (!ONLINE_PAYMENTS_ENABLED) {
+        return NextResponse.json({ error: 'Los pagos en línea no están disponibles. Escríbenos por WhatsApp.' }, { status: 503 });
+    }
+
     // ✅ R1: Rate Limiting — máximo 10 solicitudes por minuto por IP
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
         || req.headers.get('x-real-ip')
