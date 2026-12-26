@@ -3,27 +3,16 @@
 import React, { useState } from 'react';
 import { 
   User, 
-  MapPin, 
   ShoppingBag, 
-  Settings, 
   LogOut, 
   ChevronRight, 
-  ArrowRight,
-  Plus
+  ArrowRight
 } from 'lucide-react';
 import { createClient } from "@/utils/supabase/client";
+import toast from 'react-hot-toast';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-
-interface Address {
-  id: string;
-  isDefault: boolean;
-  title: string;
-  line1: string;
-  line2?: string;
-  city: string;
-}
 
 interface UserProfile {
   full_name?: string;
@@ -31,7 +20,6 @@ interface UserProfile {
   birth_date?: string;
   gender?: string;
   language?: string;
-  addresses?: Address[];
 }
 
 interface UserAuth {
@@ -83,13 +71,6 @@ export default function UserDashboardClient({
   const firstnameChunk = formDatos.nombre.trim().split(" ")[0] || "";
   const lastnameChunk = formDatos.apellido.trim().split(" ")[0] || "";
 
-  // CRUD Direcciones
-  const [direcciones, setDirecciones] = useState<Address[]>(initialProfile?.addresses || [
-    { id: '1', isDefault: true, title: 'Casa', line1: 'Av. Las Flores 123', line2: 'San Juan de Lurigancho', city: 'Lima, Perú' },
-    { id: '2', isDefault: false, title: 'Estudio', line1: 'Av. Javier Prado Este 456', line2: 'San Isidro, Piso 5', city: 'Lima, Perú' }
-  ]);
-  const [addressForm, setAddressForm] = useState<Address | null>(null); // null = Modo vista, object = Modo edicion/creacion
-
   const [isSaving, setIsSaving] = useState(false);
   const supabase = createClient();
 
@@ -108,23 +89,21 @@ export default function UserDashboardClient({
 
     const basicPayload = { full_name: fullName, phone: formDatos.telefono };
 
-    const { error } = await supabase.from('profiles').update(fullPayload).eq('id', initialUser.id);
+    let { error } = await supabase.from('profiles').update(fullPayload).eq('id', initialUser.id);
     
     if (error) {
-        await supabase.from('profiles').update(basicPayload).eq('id', initialUser.id);
+        ({ error } = await supabase.from('profiles').update(basicPayload).eq('id', initialUser.id));
+    }
+    if (error) {
+        setIsSaving(false);
+        toast.error("No se pudieron guardar tus datos. Inténtalo de nuevo.");
+        return;
     }
     await supabase.auth.updateUser({ data: { name: fullName, phone: formDatos.telefono } });
     
     setIsSaving(false);
-    alert("¡Datos guardados con éxito en la Base de Datos!");
-    window.location.reload(); 
-  };
-
-  const handleSaveDirecciones = async (newAddresses: Address[]) => {
-      setDirecciones(newAddresses);
-      try { await supabase.from('profiles').update({ addresses: newAddresses }).eq('id', initialUser.id); } 
-      catch { /* Error silent fallback */ }
-      setAddressForm(null);
+    toast.success("Datos guardados");
+    router.refresh();
   };
 
   const handleLogout = async () => {
@@ -133,7 +112,7 @@ export default function UserDashboardClient({
   };
 
   const handleReceipt = (stripeSessionId: string) => {
-     if (!stripeSessionId) return alert("La factura oficial no está disponible para esta orden antigua.");
+     if (!stripeSessionId) return toast.error("El recibo no está disponible para este pedido.");
      window.open(`/api/checkout_sessions/${stripeSessionId}/receipt`, '_blank');
   };
 
@@ -215,8 +194,6 @@ export default function UserDashboardClient({
               <nav className="space-y-4 flex-1 w-full">
                 <SidebarItem icon={<ShoppingBag className="w-5 h-5" />} label="Historial de Pedidos" isActive={activeTab === 'pedidos'} onClick={() => setActiveTab('pedidos')} />
                 <SidebarItem icon={<User className="w-5 h-5" />} label="Detalles Personales" isActive={activeTab === 'datos'} onClick={() => setActiveTab('datos')} />
-                <SidebarItem icon={<MapPin className="w-5 h-5" />} label="Mis Direcciones" isActive={activeTab === 'direcciones'} onClick={() => {setActiveTab('direcciones'); setAddressForm(null)}} />
-                <SidebarItem icon={<Settings className="w-5 h-5" />} label="Preferencias" isActive={activeTab === 'preferencias'} onClick={() => setActiveTab('preferencias')} />
               </nav>
 
               <div className="mt-8 pt-4 w-full flex justify-center">
@@ -327,13 +304,6 @@ export default function UserDashboardClient({
                      </div>
                   )}
 
-                  {mappedOrders.length > 0 && (
-                     <div className="text-right mt-4">
-                        <button className="text-[10px] font-bold text-[#4A3236] uppercase tracking-widest hover:text-black flex items-center gap-1 justify-end w-full">
-                           Ver Más <ChevronRight className="w-3 h-3" />
-                        </button>
-                     </div>
-                  )}
                 </div>
               </div>
             )}
@@ -366,117 +336,6 @@ export default function UserDashboardClient({
               </div>
             )}
             
-            {/* TAB: DIRECCIONES */}
-            {activeTab === 'direcciones' && (
-              <div className="animate-in fade-in duration-700 space-y-8">
-                
-                {addressForm ? (
-                   <div className="bg-[#22181A] rounded-[2.5rem] p-10 md:p-14 shadow-2xl border border-[#332528] text-white">
-                     <h3 className="text-3xl font-serif mb-8 flex items-center gap-3"><MapPin className="w-6 h-6 text-[#C4A9AD]" /> {addressForm?.id ? "Editar" : "Añadir"} Dirección</h3>
-                     <div className="space-y-8">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                           <div className="md:col-span-2">
-                             <InputOscuro label="Título" value={addressForm?.title || ""} onChange={(v: string) => setAddressForm({...addressForm!, title: v})} />
-                           </div>
-                           <div className="md:col-span-2">
-                              <InputOscuro label="Calle, Av, Nro" value={addressForm?.line1 || ""} onChange={(v: string) => setAddressForm({...addressForm!, line1: v})} />
-                           </div>
-                           <InputOscuro label="Distrito / Ref" value={addressForm?.line2 || ""} onChange={(v: string) => setAddressForm({...addressForm!, line2: v})} />
-                           <InputOscuro label="Ciudad / País" value={addressForm?.city || ""} onChange={(v: string) => setAddressForm({...addressForm!, city: v})} />
-                        </div>
-                        
-                        <div className="flex items-center justify-between bg-[#1D1416] p-6 rounded-2xl border border-[#382B2E]">
-                           <div>
-                              <p className="text-[15px] font-serif font-bold">Principal</p>
-                              <p className="text-[11px] text-gray-400">Default para compras</p>
-                           </div>
-                           <ToggleDark checked={addressForm?.isDefault || false} onChange={(checked: boolean) => setAddressForm({...addressForm!, isDefault: checked})} />
-                        </div>
-                        
-                        <div className="flex gap-4 pt-6">
-                           <button onClick={() => {
-                               if(!addressForm.title || !addressForm.line1) return alert("Título y dirección obligatorios");
-                               let updated;
-                               const curr: Address = {...addressForm!};
-                               if (curr.id) updated = direcciones.map(d => d.id === curr.id ? curr : d);
-                               else updated = [...direcciones, { ...curr, id: crypto.randomUUID() }];
-                               if (curr.isDefault) updated = updated.map(d => d.id === curr.id ? d : { ...d, isDefault: false });
-                               handleSaveDirecciones(updated);
-                           }} className="bg-[#FBDFE3] text-[#22181A] px-10 py-4 rounded-full text-[11px] font-extrabold uppercase tracking-widest hover:bg-white">
-                               Guardar
-                           </button>
-                           <button onClick={() => setAddressForm(null)} className="border border-[#493539] text-gray-300 px-10 py-4 rounded-full text-[11px] font-bold uppercase tracking-widest hover:bg-[#382B2E]">
-                               Volver
-                           </button>
-                        </div>
-                     </div>
-                  </div>
-                ) : (
-                   <>
-                    <div className="flex justify-between items-center mb-8 bg-[#FBDFE3] rounded-full px-8 py-5 shadow-lg border border-[#F2C4CB]">
-                      <h2 className="text-3xl font-serif text-[#221618]">Direcciones</h2>
-                      <button onClick={() => setAddressForm({ id: '', title: '', line1: '', city: '', isDefault: direcciones.length === 0 })} className="bg-[#22181A] text-white font-bold px-6 py-2.5 rounded-full border border-[#332528] text-[10px] uppercase tracking-widest flex items-center gap-2 hover:bg-[#3A282C]">
-                        <Plus className="w-4 h-4" /> Añadir
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      {direcciones.length > 0 && direcciones.map((dir, i) => (
-                        <div key={i} className={`bg-[#291F21] border ${dir.isDefault ? 'border-[#C4A9AD]' : 'border-[#382B2E]'} rounded-[2rem] p-8 relative flex flex-col text-white shadow-xl`}>
-                          
-                          {dir.isDefault && (
-                            <div className="absolute top-6 right-6 text-[#22181A] text-[9px] font-extrabold uppercase tracking-widest bg-[#C4A9AD] px-4 py-1.5 rounded-full">
-                              Principal
-                            </div>
-                          )}
-
-                          <h3 className="text-2xl font-serif mb-2">{dir.title}</h3>
-                          <p className="text-gray-400 text-sm leading-relaxed mb-8 flex-1">
-                             {dir.line1}<br/>
-                           {dir.line2 && <>{dir.line2}<br/></>}
-                             {dir.city}
-                          </p>
-                          
-                          <div className="flex gap-3">
-                            <button onClick={() => setAddressForm(dir)} className="text-white text-[10px] font-bold uppercase tracking-widest bg-[#382B2E] px-6 py-2.5 rounded-full hover:bg-[#493539]">Editar</button>
-                            <button onClick={() => {
-                                if(window.confirm("¿Segura de eliminar dirección?")) {
-                                   handleSaveDirecciones(direcciones.filter(d => d.id !== dir.id));
-                                }
-                            }} className="text-[#ff5c5c] text-[10px] uppercase tracking-widest bg-transparent border border-[#ff5c5c]/30 px-6 py-2.5 rounded-full hover:bg-[#1D1416]">Eliminar</button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                   </>
-                )}
-              </div>
-            )}
-
-            {/* TAB: PREFERENCIAS */}
-            {activeTab === 'preferencias' && (
-              <div className="animate-in fade-in duration-700 bg-[#22181A] rounded-[2.5rem] p-10 md:p-14 border border-[#332528] shadow-2xl text-white">
-                <h2 className="text-4xl font-serif mb-10 border-b border-[#382B2E] pb-6">Preferencias</h2>
-                
-                <div className="space-y-6">
-                  <div className="bg-[#1D1416] rounded-2xl p-6 border border-[#382B2E] flex justify-between items-center">
-                     <div>
-                        <h3 className="font-serif text-xl mb-1">Boletines Exclusivos</h3>
-                        <p className="text-xs text-gray-500">Recibe ofertas y nuevas colecciones.</p>
-                     </div>
-                     <ToggleDark defaultChecked={true} />
-                  </div>
-                  
-                  <div className="bg-[#1D1416] rounded-2xl p-6 border border-[#382B2E] flex justify-between items-center">
-                     <div>
-                        <h3 className="font-serif text-xl mb-1">Notificaciones SMS</h3>
-                        <p className="text-xs text-gray-500">Alertas de tracking para tus pedidos.</p>
-                     </div>
-                     <ToggleDark defaultChecked={false} />
-                  </div>
-                </div>
-              </div>
-            )}
           </section>
         </div>
       </main>
@@ -531,16 +390,5 @@ function InputOscuro({ label, value, onChange, type = "text", readOnly }: { labe
         `}
       />
     </div>
-  );
-}
-
-function ToggleDark({ defaultChecked, checked, onChange }: { defaultChecked?: boolean, checked?: boolean, onChange?: (c: boolean) => void }) {
-  return (
-    <label className="relative inline-flex items-center cursor-pointer group">
-      <input type="checkbox" className="sr-only peer" defaultChecked={defaultChecked} checked={checked} onChange={(event) => onChange && onChange(event.target.checked)} />
-      <div className="w-12 h-6 bg-[#1A1214] peer-focus:outline-none rounded-full peer-checked:bg-[#FBDFE3] border border-[#382B2E] transition-colors">
-         <div className="w-4 h-4 bg-gray-400 peer-checked:bg-[#22181A] rounded-full absolute top-[3px] left-[4px] peer-checked:left-[28px] transition-all duration-300"></div>
-      </div>
-    </label>
   );
 }

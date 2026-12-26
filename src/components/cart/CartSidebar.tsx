@@ -1,12 +1,13 @@
 "use client";
 
 import { useAuthStore } from "@/store/useAuthStore";
-import { useCartStore } from "@/store/useCartStore";
+import { cartItemKey, useCartStore } from "@/store/useCartStore";
 import { useState } from "react";
+import { colorName } from "@/lib/colors";
 import Image from "next/image";
 import toast from "react-hot-toast";
 import PhotoPlaceholder from "@/components/ui/PhotoPlaceholder";
-import { hasRealPhoto, ONLINE_PAYMENTS_ENABLED, priceInquiryMessage, whatsappUrl } from "@/lib/storeConfig";
+import { hasPhoto, ONLINE_PAYMENTS_ENABLED, priceInquiryMessage, STORE_ADDRESS, whatsappUrl } from "@/lib/storeConfig";
 
 interface CartSidebarProps {
     isOpen: boolean;
@@ -92,16 +93,16 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                     ) : (
                         <div className="space-y-6">
                             {cart.map((item) => (
-                                <div key={item.id} className="flex gap-4 bg-[#111] border border-gray-900 p-3 rounded-lg relative group">
+                                <div key={cartItemKey(item)} className="flex gap-4 bg-[#111] border border-gray-900 p-3 rounded-lg relative group">
                                     <button
-                                        onClick={() => removeFromCart(item.id)}
-                                        className="absolute -top-2 -right-2 bg-red-900 border border-red-700 text-white w-6 h-6 rounded-full text-xs opacity-0 group-hover:opacity-100 transition shadow-lg z-10 hover:bg-red-600"
+                                        onClick={() => removeFromCart(cartItemKey(item))}
+                                        className="absolute -top-2 -right-2 bg-red-900 border border-red-700 text-white w-6 h-6 rounded-full text-xs md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 transition shadow-lg z-10 hover:bg-red-600"
                                         aria-label={`Eliminar ${item.name} del carrito`}
                                     >
                                         <i className="fas fa-times"></i>
                                     </button>
 
-                                    {hasRealPhoto(item.image)
+                                    {hasPhoto(item)
                                         ? <Image src={item.image} alt={item.name} width={80} height={96} className="object-cover rounded border border-gray-800" />
                                         : <div className="relative w-20 h-24 shrink-0 rounded overflow-hidden border border-gray-800"><PhotoPlaceholder compact /></div>}
 
@@ -109,13 +110,18 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                                         <div>
                                             <h3 className="text-white font-serif font-bold text-sm leading-tight pr-4">{item.name}</h3>
                                             <p className="text-[10px] text-grecia-accent uppercase tracking-wider mt-1">{item.category}</p>
+                                            {(item.size || item.color) && (
+                                                <p className="text-[11px] text-gray-300 mt-1">
+                                                    {[item.size && `Talla ${item.size}`, item.color && colorName(item.color)].filter(Boolean).join(' · ')}
+                                                </p>
+                                            )}
                                         </div>
 
                                         <div className="flex items-end justify-between mt-2">
                                             <div className="flex items-center gap-3 bg-black border border-gray-800 rounded px-2 py-1">
-                                                <button onClick={() => updateCartItemQuantity(item.id, item.quantity - 1)} className="text-gray-400 hover:text-white transition w-5 text-center" aria-label={`Disminuir cantidad de ${item.name}`}>-</button>
+                                                <button onClick={() => updateCartItemQuantity(cartItemKey(item), item.quantity - 1)} className="text-gray-400 hover:text-white transition w-5 text-center" aria-label={`Disminuir cantidad de ${item.name}`}>-</button>
                                                 <span className="text-white text-xs font-bold w-4 text-center">{item.quantity}</span>
-                                                <button onClick={() => updateCartItemQuantity(item.id, item.quantity + 1)} className="text-gray-400 hover:text-white transition w-5 text-center" aria-label={`Aumentar cantidad de ${item.name}`}>+</button>
+                                                <button onClick={() => updateCartItemQuantity(cartItemKey(item), item.quantity + 1)} className="text-gray-400 hover:text-white transition w-5 text-center" aria-label={`Aumentar cantidad de ${item.name}`}>+</button>
                                             </div>
                                             {ONLINE_PAYMENTS_ENABLED && <span className="text-white font-bold text-sm">${(item.price * item.quantity).toFixed(2)}</span>}
                                         </div>
@@ -130,7 +136,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                 {!ONLINE_PAYMENTS_ENABLED && cart.length > 0 && (
                     <div className="p-6 border-t border-gray-800 bg-[#0a0a0a]">
                         <p className="text-xs text-gray-300 text-center mb-4">
-                            Te confirmamos precio, tallas y entrega por WhatsApp.
+                            Te confirmamos precio y disponibilidad por WhatsApp. Recojo solo en tienda: {STORE_ADDRESS}.
                         </p>
                         <a
                             href={inquiryUrl}
@@ -151,7 +157,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                             <span>${subtotal.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between mb-2 text-sm text-gray-400">
-                            <span>Impuestos / Envío:</span>
+                            <span>Impuestos:</span>
                             <span className="text-green-500 font-bold">Por calcular</span>
                         </div>
                         <div className="flex justify-between mb-6 text-xl font-serif font-bold text-white border-t border-gray-800 pt-3 mt-3">
@@ -223,7 +229,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                                 {/* Divider Visual */}
                                 <div className="flex items-center my-5 opacity-50">
                                     <div className="flex-1 h-px bg-gray-700"></div>
-                                    <span className="px-3 text-[10px] text-gray-400 uppercase tracking-widest">O cordina sin pago</span>
+                                    <span className="px-3 text-[10px] text-gray-400 uppercase tracking-widest">O coordina sin pago</span>
                                     <div className="flex-1 h-px bg-gray-700"></div>
                                 </div>
 

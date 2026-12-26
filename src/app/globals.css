@@ -114,13 +114,6 @@
 }
 
 @layer utilities {
-  .hero-bg {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.8)), url('https://images.unsplash.com/photo-1483985988355-763728e1935b?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');
-    background-size: cover;
-    background-position: center 30%;
-    background-attachment: fixed;
-  }
-
   .card-hover {
     transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -161,7 +154,7 @@
     text-align: center;
     font-size: 30px;
     box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
-    z-index: 50;
+    z-index: 45;
     display: flex;
     align-items: center;
     justify-content: center;

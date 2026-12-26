@@ -9,10 +9,15 @@ export interface Product {
     is_offer?: boolean;
     is_new?: boolean;
     is_bestseller?: boolean;
+    sizes?: string[];
+    /** Producto de ejemplo: solo existe en la vista previa, no en la base de datos. */
+    is_sample?: boolean;
 }
 
 export interface CartItem extends Product {
     quantity: number;
+    size?: string;
+    color?: string;
 }
 
 /** Item del carrito enviado desde el frontend al API */

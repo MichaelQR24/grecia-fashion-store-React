@@ -5,7 +5,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Toaster } from "react-hot-toast";
 import SentryInitializer from "@/components/SentryInitializer";
-import { whatsappUrl } from "@/lib/storeConfig";
+import { SITE_URL, whatsappUrl } from "@/lib/storeConfig";
 
 const playfair = Playfair_Display({
   variable: "--font-serif",
@@ -21,6 +21,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Jeans colombianos en New Jersey | Grecia Fashion Store",
   description: "Jeans colombianos para mujer en Kearny, New Jersey. Consulta precio, tallas y colores por WhatsApp.",
 };

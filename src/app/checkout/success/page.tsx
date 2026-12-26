@@ -29,7 +29,7 @@ export default function CheckoutSuccessPage() {
             </h1>
 
             <p className="text-gray-400 max-w-xl mx-auto mb-12 text-sm md:text-base leading-relaxed">
-                Tu pago ha sido procesado de manera segura. Te hemos enviado un correo electrónico con los detalles de la compra y el número de seguimiento. Gracias por confiar en Grecia Fashion Store.
+                Tu pago ha sido procesado de manera segura. Puedes ver tu pedido en tu perfil y recogerlo en nuestra tienda de Kearny. Gracias por confiar en Grecia Fashion Store.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">

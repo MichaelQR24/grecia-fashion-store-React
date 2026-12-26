@@ -121,9 +121,6 @@ export async function POST(req: Request) {
             billing_address_collection: 'required',
             allow_promotion_codes: true,
             phone_number_collection: { enabled: true },
-            shipping_address_collection: {
-                allowed_countries: ['US', 'CA', 'MX', 'CO', 'PE'],
-            }
         });
 
         return NextResponse.json({ sessionId: session.id, url: session.url });

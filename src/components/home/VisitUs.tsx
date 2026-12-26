@@ -1,4 +1,4 @@
-import { FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/storeConfig";
+import { FACEBOOK_URL, INSTAGRAM_URL, MAP_EMBED_URL, MAP_LINK_URL, STORE_ADDRESS } from "@/lib/storeConfig";
 
 export default function VisitUs() {
     return (
@@ -16,9 +16,9 @@ export default function VisitUs() {
                             <div className="flex items-start gap-4 mb-6 pb-6 border-b border-gray-800">
                                 <div className="text-grecia-accent text-2xl"><i className="fas fa-map-marked-alt"></i></div>
                                 <div>
-                                    <h4 className="font-bold text-white font-serif">Visítanos en Kearny</h4>
-                                    <p className="text-sm text-gray-400 mt-1">359 Kearny Ave, Kearny, NJ</p>
-                                    <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" className="text-xs text-white font-bold uppercase mt-2 inline-block border-b border-grecia-accent hover:text-grecia-accent transition">Ver en Mapa</a>
+                                    <h4 className="font-bold text-white font-serif">Recojo en tienda</h4>
+                                    <p className="text-sm text-gray-400 mt-1">{STORE_ADDRESS}</p>
+                                    <a href={MAP_LINK_URL} target="_blank" rel="noopener noreferrer" className="text-xs text-white font-bold uppercase mt-2 inline-block border-b border-grecia-accent hover:text-grecia-accent transition">Cómo llegar</a>
                                 </div>
                             </div>
 
@@ -44,7 +44,8 @@ export default function VisitUs() {
                         <div className="rounded-2xl overflow-hidden shadow-[0_0_30px_rgba(255,42,122,0.15)] border-2 border-grecia-accent/50 h-[450px] relative transform hover:scale-[1.01] transition duration-500">
                             <iframe
                                 width="100%" height="100%" frameBorder="0" scrolling="no" marginHeight={0} marginWidth={0}
-                                src="https://maps.google.com/maps?width=100%25&amp;height=600&amp;hl=es&amp;q=359%20Kearny%20Ave,%20Kearny,%20NJ&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=B&amp;output=embed"
+                                src={MAP_EMBED_URL}
+                                loading="lazy"
                                 style={{ filter: "invert(90%) hue-rotate(180deg) contrast(100%)" }}
                                 title="Mapa de Grecia Fashion Store"
                             >

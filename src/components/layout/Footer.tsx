@@ -25,9 +25,9 @@ export default function Footer() {
                     <div>
                         <h3 className="text-sm font-bold uppercase tracking-widest mb-6 text-gray-200">Legal</h3>
                         <ul className="space-y-3 text-gray-400 text-sm">
-                            <li><a href="/terms" className="hover:text-grecia-accent transition block">Corporate Compliance (Terms)</a></li>
-                            <li><a href="/terms" className="hover:text-grecia-accent transition block">Exchange & Return Policy</a></li>
-                            <li><a href="/terms" className="hover:text-grecia-accent transition block">Privacy Policy</a></li>
+                            <li><a href="/terms" className="hover:text-grecia-accent transition block">Términos y condiciones</a></li>
+                            <li><a href="/terms" className="hover:text-grecia-accent transition block">Cambios y devoluciones</a></li>
+                            <li><a href="/terms" className="hover:text-grecia-accent transition block">Política de privacidad</a></li>
                         </ul>
                     </div>
                     <div>

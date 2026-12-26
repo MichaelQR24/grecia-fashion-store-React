@@ -1,9 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export default function Hero() {
     return (
         <section id="home" className="relative sm:h-[100vh] h-[90vh] flex items-center justify-center overflow-hidden border-b border-gray-900">
             <div className="absolute inset-0 z-0 denim-bg">
+                {/* Foto provisional de lan deng, licencia de Unsplash */}
+                <Image src="https://images.unsplash.com/photo-1560243563-062bfc001d68?q=80&w=2000&auto=format&fit=crop" alt="" fill priority sizes="100vw" className="object-cover opacity-60" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/70"></div>
             </div>
 
@@ -15,7 +18,7 @@ export default function Hero() {
                     <p className="text-sm md:text-lg font-light text-gray-300 mb-10 mx-auto drop-shadow-md tracking-wider max-w-lg leading-relaxed">
                         Elige tu modelo y pregúntanos precio, tallas y colores por WhatsApp.
                     </p>
-                    <Link href="#store" className="inline-block bg-white text-black px-12 md:px-14 py-4 font-bold text-xs tracking-[0.2em] uppercase hover:bg-grecia-accent hover:text-white transition-all duration-500 rounded-full">
+                    <Link href="/#store" className="inline-block bg-white text-black px-12 md:px-14 py-4 font-bold text-xs tracking-[0.2em] uppercase hover:bg-grecia-accent hover:text-white transition-all duration-500 rounded-full">
                         Ver jeans
                     </Link>
                 </div>
