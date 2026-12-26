@@ -11,6 +11,7 @@ import { colorName } from '@/lib/colors';
 export const ONLINE_PAYMENTS_ENABLED: boolean = false;
 
 export const WHATSAPP_NUMBER = '15512538886';
+export const CONTACT_EMAIL = 'greciafashionstore2@gmail.com';
 export const INSTAGRAM_URL = 'https://www.instagram.com/greciafashionstore/';
 export const FACEBOOK_URL = 'https://www.facebook.com/GreciaFashionStore';
 

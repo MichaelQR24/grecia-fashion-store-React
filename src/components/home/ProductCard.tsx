@@ -77,6 +77,7 @@ export default function ProductCard({ product, onZoom }: { product: Product; onZ
             <div className="text-center px-1 flex-grow flex flex-col justify-between">
                 <div>
                     <h3 className="font-sans font-medium text-gray-200 text-sm md:text-[15px] mb-1 hover:text-white cursor-pointer transition tracking-wide">{product.name}</h3>
+                    {product.description && <p className="text-xs text-gray-400 leading-relaxed mb-3">{product.description}</p>}
 
                     <div className="flex justify-center items-center gap-3 mb-3">
                         {ONLINE_PAYMENTS_ENABLED && <span className="text-white font-serif italic text-lg">${product.price}</span>}

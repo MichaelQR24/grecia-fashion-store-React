@@ -1,4 +1,4 @@
-import { FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/storeConfig";
+import { CONTACT_EMAIL, FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/storeConfig";
 
 export default function Footer() {
     return (
@@ -19,7 +19,7 @@ export default function Footer() {
                         <ul className="space-y-3 text-gray-400 text-sm">
                             <li className="flex items-start"><i className="fas fa-map-marker-alt mt-1 mr-3 text-grecia-accent"></i> 359 Kearny Ave,<br />Kearny, NJ 07032</li>
                             <li className="flex items-center"><i className="fab fa-whatsapp mr-3 text-grecia-accent"></i> +1 (551) 253-8886</li>
-                            <li className="flex items-center"><i className="fas fa-envelope mr-3 text-grecia-accent"></i> info@greciafashion.com</li>
+                            <li className="flex items-center"><i className="fas fa-envelope mr-3 text-grecia-accent"></i> <a href={`mailto:${CONTACT_EMAIL}`} className="break-all hover:text-white transition">{CONTACT_EMAIL}</a></li>
                         </ul>
                     </div>
                     <div>
