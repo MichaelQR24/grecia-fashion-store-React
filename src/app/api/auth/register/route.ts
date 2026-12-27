@@ -2,6 +2,15 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { rateLimit } from '@/lib/rateLimit';
 
+const ERROR_MESSAGES: Record<string, string> = {
+    user_already_exists: 'Este correo ya está registrado.',
+    weak_password: 'La contraseña es muy débil. Usa al menos 8 caracteres con letras y números.',
+    email_address_invalid: 'Este correo no es válido.',
+    email_address_not_authorized: 'No pudimos enviar el correo de confirmación. Regístrate con Google.',
+    over_email_send_rate_limit: 'No pudimos enviar el correo de confirmación. Regístrate con Google o inténtalo más tarde.',
+    signup_disabled: 'El registro está desactivado por ahora.',
+};
+
 export async function POST(request: Request) {
     try {
         // ✅ Rate Limiting: máximo 3 registros por minuto por IP
@@ -24,6 +33,7 @@ export async function POST(request: Request) {
             email,
             password,
             options: {
+                emailRedirectTo: `${new URL(request.url).origin}/api/auth/callback`,
                 data: {
                     phone: phone || '',
                 }
@@ -32,7 +42,7 @@ export async function POST(request: Request) {
 
         if (error) {
             return NextResponse.json(
-                { success: false, message: error.message },
+                { success: false, message: ERROR_MESSAGES[error.code ?? ''] ?? 'No pudimos crear tu cuenta. Inténtalo de nuevo.' },
                 { status: 400 }
             );
         }
@@ -47,7 +57,9 @@ export async function POST(request: Request) {
 
         return NextResponse.json({
             success: true,
-            message: '✅ ¡Cuenta creada exitosamente! Revisa tu bandeja de entrada (y la carpeta de Correo no deseado/Spam) para verificar tu enlace antes de iniciar sesión.',
+            message: data.session
+                ? '✅ ¡Cuenta creada! Ya puedes iniciar sesión.'
+                : '✅ ¡Cuenta creada exitosamente! Revisa tu bandeja de entrada (y la carpeta de Correo no deseado/Spam) para verificar tu enlace antes de iniciar sesión.',
             role: 'user'
         });
     } catch {

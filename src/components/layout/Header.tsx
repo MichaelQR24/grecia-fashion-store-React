@@ -8,6 +8,8 @@ import { useCartStore } from "@/store/useCartStore";
 import CartSidebar from "@/components/cart/CartSidebar";
 import { createClient } from "@/utils/supabase/client";
 import { usePathname } from "next/navigation";
+import toast from "react-hot-toast";
+import { FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/storeConfig";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -26,6 +28,12 @@ export default function Header() {
     // Inicializar Zustands globales al montar la App
     useAuthStore.getState().initialize();
     useProductStore.getState().initialize();
+
+    // La vuelta de Google o del enlace de confirmación avisa así si falló
+    if (new URLSearchParams(window.location.search).get("error")) {
+      toast.error("No pudimos iniciar tu sesión. Inténtalo de nuevo.");
+      window.history.replaceState(null, "", window.location.pathname);
+    }
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -78,10 +86,6 @@ export default function Header() {
         return;
       }
 
-      // Login exitoso — sincronizar sesión del SDK con la cookie ya creada por el servidor
-      const supabase = createClient();
-      await supabase.auth.signInWithPassword({ email, password });
-
       setUserRole(data.role);
       setLoginModalOpen(false);
       setEmail("");
@@ -133,15 +137,15 @@ export default function Header() {
         {/* Top Banner (Desaparece al Scrollear) */}
         <div className={`bg-grecia-accent text-white flex justify-between items-center font-medium tracking-wider uppercase transition-all duration-500 overflow-hidden ${isScrolled ? "h-0 opacity-0" : "h-8 md:h-10 px-4 opacity-100"}`}>
           <div className="hidden md:flex gap-4">
-            <a href="https://www.instagram.com/greciafashionstore/" target="_blank" rel="noopener noreferrer" className="hover:text-black transition text-xs">
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-black transition text-xs" aria-label="Instagram">
               <i className="fab fa-instagram"></i>
             </a>
-            <a href="https://www.facebook.com/GreciaFashionStore" target="_blank" rel="noopener noreferrer" className="hover:text-black transition text-xs">
+            <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="hover:text-black transition text-xs" aria-label="Facebook">
               <i className="fab fa-facebook-f"></i>
             </a>
           </div>
           <div className="mx-auto md:mx-0 text-[10px] md:text-[11px]">
-            🚚 Envíos rápidos y seguros en New Jersey
+            Recojo en tienda: 359 Kearny Ave, Kearny
           </div>
         </div>
 
@@ -157,10 +161,8 @@ export default function Header() {
 
           {/* DESKTOP LEFT: Navigation Tabs */}
           <nav className="hidden md:flex flex-1 space-x-8 items-center justify-start">
-            <Link href="#categories" className="text-xs font-semibold text-gray-300 hover:text-grecia-accent tracking-widest uppercase transition">Líneas</Link>
-            <Link href="#store" className="text-xs font-semibold text-grecia-accent hover:text-white tracking-widest uppercase transition">Catálogo</Link>
-            <Link href="#testimonials" className="text-xs font-semibold text-gray-300 hover:text-grecia-accent tracking-widest uppercase transition">Reseñas</Link>
-            <Link href="#visit-us" className="text-xs font-semibold text-gray-300 hover:text-grecia-accent tracking-widest uppercase transition">Visítanos</Link>
+            <Link href="/#store" className="text-xs font-semibold text-grecia-accent hover:text-white tracking-widest uppercase transition">Jeans</Link>
+            <Link href="/#visit-us" className="text-xs font-semibold text-gray-300 hover:text-grecia-accent tracking-widest uppercase transition">Visítanos</Link>
           </nav>
 
           {/* CENTER: Dynamic Logo Responsive */}
@@ -227,40 +229,40 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Mobile Menu */}
-        <div className={`fixed inset-0 bg-black z-50 transform transition-transform duration-300 flex flex-col justify-center items-center space-y-8 md:hidden ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}`}>
-          <button className="absolute top-6 right-6 text-2xl text-white hover:text-grecia-accent" onClick={() => setMobileMenuOpen(false)}>
-            <i className="fas fa-times"></i>
-          </button>
-          <Link href="#home" className="text-2xl font-serif text-white hover:text-grecia-accent transition" onClick={() => setMobileMenuOpen(false)}>Inicio</Link>
-          <Link href="#categories" className="text-2xl font-serif text-white hover:text-grecia-accent transition" onClick={() => setMobileMenuOpen(false)}>Líneas</Link>
-          <Link href="#store" className="text-2xl font-serif text-white hover:text-grecia-accent transition" onClick={() => setMobileMenuOpen(false)}>Catálogo</Link>
-          <Link href="#testimonials" className="text-2xl font-serif text-white hover:text-grecia-accent transition" onClick={() => setMobileMenuOpen(false)}>Reseñas</Link>
-          <Link href="#visit-us" className="text-2xl font-serif text-white hover:text-grecia-accent transition" onClick={() => setMobileMenuOpen(false)}>Visítanos</Link>
-
-          {userRole ? (
-            <div className="flex flex-col items-center gap-6 mt-4">
-              {userRole === "admin" ? (
-                <Link href="/admin" className="text-xl font-serif text-grecia-accent hover:text-white transition border-b border-gray-800 pb-2 flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
-                  <i className="fas fa-shield-alt"></i> Portal Admin
-                </Link>
-              ) : (
-                <Link href="/user" className="text-xl font-serif text-white hover:text-grecia-accent transition border-b border-gray-800 pb-2 flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
-                  <i className="fas fa-user-circle"></i> Mi Perfil
-                </Link>
-              )}
-              <button onClick={() => { handleLogout(); setMobileMenuOpen(false); }} className="text-lg font-serif text-red-500/80 hover:text-red-400 transition flex items-center gap-2">
-                <i className="fas fa-sign-out-alt"></i> Cerrar Sesión
-              </button>
-            </div>
-          ) : (
-            <button onClick={() => { setLoginModalOpen(true); setMobileMenuOpen(false); }} className="text-2xl font-serif text-gray-400 hover:text-grecia-accent transition border border-gray-800 rounded px-8 py-3 mt-4">
-              Iniciar Sesión Libre
-            </button>
-          )}
-        </div>
-      </header >
+      </header>
       )}
+
+      {/* Fuera del header: su backdrop-blur recortaría un hijo fixed */}
+      {/* Mobile Menu */}
+      <div className={`fixed inset-0 bg-black z-50 transform transition-all duration-300 flex flex-col justify-center items-center space-y-8 md:hidden ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full invisible"}`}>
+        <button className="absolute top-6 right-6 text-2xl text-white hover:text-grecia-accent" aria-label="Cerrar menú" onClick={() => setMobileMenuOpen(false)}>
+          <i className="fas fa-times"></i>
+        </button>
+        <Link href="/#home" className="text-2xl font-serif text-white hover:text-grecia-accent transition" onClick={() => setMobileMenuOpen(false)}>Inicio</Link>
+        <Link href="/#store" className="text-2xl font-serif text-white hover:text-grecia-accent transition" onClick={() => setMobileMenuOpen(false)}>Jeans</Link>
+        <Link href="/#visit-us" className="text-2xl font-serif text-white hover:text-grecia-accent transition" onClick={() => setMobileMenuOpen(false)}>Visítanos</Link>
+
+        {userRole ? (
+          <div className="flex flex-col items-center gap-6 mt-4">
+            {userRole === "admin" ? (
+              <Link href="/admin" className="text-xl font-serif text-grecia-accent hover:text-white transition border-b border-gray-800 pb-2 flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
+                <i className="fas fa-shield-alt"></i> Portal Admin
+              </Link>
+            ) : (
+              <Link href="/user" className="text-xl font-serif text-white hover:text-grecia-accent transition border-b border-gray-800 pb-2 flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
+                <i className="fas fa-user-circle"></i> Mi Perfil
+              </Link>
+            )}
+            <button onClick={() => { handleLogout(); setMobileMenuOpen(false); }} className="text-lg font-serif text-red-500/80 hover:text-red-400 transition flex items-center gap-2">
+              <i className="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </button>
+          </div>
+        ) : (
+          <button onClick={() => { setLoginModalOpen(true); setMobileMenuOpen(false); }} className="text-2xl font-serif text-gray-400 hover:text-grecia-accent transition border border-gray-800 rounded px-8 py-3 mt-4">
+            Iniciar Sesión
+          </button>
+        )}
+      </div>
 
 
 
@@ -284,7 +286,7 @@ export default function Header() {
 
               <form onSubmit={handleAuthSubmit} className="space-y-4">
                 {loginError && (
-                  <div className={`border text-xs p-2 rounded text-center ${loginError.includes('exitoso') ? 'bg-green-500/10 border-green-500/50 text-green-400' : 'bg-red-500/10 border-red-500/50 text-red-400'}`}>
+                  <div className={`border text-xs p-2 rounded text-center ${loginError.startsWith('✅') ? 'bg-green-500/10 border-green-500/50 text-green-400' : 'bg-red-500/10 border-red-500/50 text-red-400'}`}>
                     {loginError}
                   </div>
                 )}
@@ -315,7 +317,7 @@ export default function Header() {
                   className="w-full bg-black border border-gray-800 text-white px-4 py-3 rounded focus:outline-none focus:border-grecia-accent transition"
                 />
 
-                <div className="flex items-start gap-3 mt-4 bg-gray-900/40 p-3 rounded border border-gray-800">
+                {!isLoginMode && <div className="flex items-start gap-3 mt-4 bg-gray-900/40 p-3 rounded border border-gray-800">
                   <input
                     type="checkbox"
                     id="terms"
@@ -325,9 +327,9 @@ export default function Header() {
                     className="mt-1 flex-shrink-0 w-4 h-4 accent-grecia-accent bg-black border-gray-700 rounded cursor-pointer"
                   />
                   <label htmlFor="terms" className="text-[10px] text-gray-400 leading-tight cursor-pointer">
-                    Acepto los <a href="/terms" target="_blank" className="text-grecia-accent hover:underline">Términos y Condiciones</a>. Entiendo y estoy de acuerdo en que todas las compras realizadas en esta plataforma son estrictamente para <strong>recojo físico y presencial en la Boutique</strong> (Sin servicio de entrega a docimilio de terceros).
+                    Acepto los <a href="/terms" target="_blank" className="text-grecia-accent hover:underline">Términos y Condiciones</a>. Entiendo que las compras se recogen en la boutique.
                   </label>
-                </div>
+                </div>}
 
                 <button type="submit" className="w-full bg-grecia-accent text-white py-3 font-medium hover:bg-white hover:text-black transition shadow-[0_0_15px_rgba(255,42,122,0.4)] uppercase tracking-wider text-sm rounded mt-2">
                   {isLoginMode ? "Ingresar" : "Registrarse y Aceptar"}

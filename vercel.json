@@ -1,0 +1,37 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/keepalive",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/keepalive",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/keepalive",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/keepalive",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/keepalive",
+      "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/keepalive",
+      "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/keepalive",
+      "schedule": "0 18 * * *"
+    },
+    {
+      "path": "/api/keepalive",
+      "schedule": "0 21 * * *"
+    }
+  ]
+}

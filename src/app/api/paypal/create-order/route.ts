@@ -3,6 +3,7 @@ import * as Sentry from '@sentry/nextjs';
 import { createClient } from '@/utils/supabase/server';
 import { upstashRateLimit } from '@/lib/upstashRateLimit';
 import type { CartItemRequest } from '@/types';
+import { ONLINE_PAYMENTS_ENABLED } from '@/lib/storeConfig';
 
 const PAYPAL_API_BASE = 'https://api-m.sandbox.paypal.com'; // Usar 'https://api-m.paypal.com' para Producción
 
@@ -36,6 +37,10 @@ async function getPayPalAccessToken() {
 
 // Endpoint Principal: Servidor crea la orden para entregarla segura al navegador
 export async function POST(req: Request) {
+    if (!ONLINE_PAYMENTS_ENABLED) {
+        return NextResponse.json({ error: 'Los pagos en línea no están disponibles. Escríbenos por WhatsApp.' }, { status: 503 });
+    }
+
     // ✅ R1: Rate Limiting — máximo 10 solicitudes de PayPal por minuto por IP
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
         || req.headers.get('x-real-ip')

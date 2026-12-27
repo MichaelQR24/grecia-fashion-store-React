@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import toast from "react-hot-toast";
 import { createClient } from "@/utils/supabase/client";
 import { exportToCSV } from "@/utils/exportToCSV";
 import type { WebhookCartItem } from "@/types";
@@ -17,8 +18,6 @@ export default function OrdersDashboard() {
     const [searchQuery, setSearchQuery] = useState("");
 
     useEffect(() => {
-        // En un Ecommerce completo, integrariamos Stripe que escribiría en una tabla 'orders'
-        // Esta función previene la falla si la tabla no existe, y provee DEMOS visuales
         const fetchOrders = async () => {
             const supabase = createClient();
             // 1. Obtener órdenes sin intentar un Join directo porque no hay Foreign Key a profiles
@@ -62,34 +61,7 @@ export default function OrdersDashboard() {
                 });
                 setOrders(formattedOrders);
             } else {
-                // MOCKS visuales para que el cliente evalúe el panel
-                setOrders([
-                    {
-                        id: 'ODR-9201',
-                        short_id: 'ODR-9201',
-                        created_at: new Date().toISOString(),
-                        status: 'en_progreso',
-                        total: 120.50,
-                        items: [{ name: 'Jean Push Up', quantity: 1 }, { name: 'Body Reductor', quantity: 2 }],
-                        profiles: { full_name: 'Ana García', email: 'ana.dg@gmail.com', phone: '+1(555)921-1234' }
-                    },
-                    {
-                        id: 'ODR-9200',
-                        created_at: new Date(Date.now() - 86400000).toISOString(),
-                        status: 'vendido',
-                        total: 85.00,
-                        items: [{ name: 'Faja Reloj de Arena', quantity: 1 }],
-                        profiles: { full_name: 'María López', email: 'maryl@hotmail.com', phone: '+1(305)456-7890' }
-                    },
-                    {
-                        id: 'ODR-9195',
-                        created_at: new Date(Date.now() - 172800000).toISOString(),
-                        status: 'cancelado',
-                        total: 45.00,
-                        items: [{ name: 'Top Deportivo', quantity: 1 }],
-                        profiles: { full_name: 'Laura Méndez', email: 'laura.m@ejemplo.com', phone: '+1(212)382-9900' }
-                    }
-                ]);
+                toast.error('No se pudieron cargar los pedidos.');
             }
             setIsLoading(false);
         };

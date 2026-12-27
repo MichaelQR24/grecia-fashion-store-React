@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
               "img-src 'self' data: blob: https://mnkcadiijsglpjlcahxa.supabase.co https://images.unsplash.com",
               "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com",
-              "frame-src https://js.stripe.com https://maps.google.com",
+              "frame-src https://js.stripe.com https://www.google.com https://maps.google.com",
               "connect-src 'self' https://mnkcadiijsglpjlcahxa.supabase.co wss://mnkcadiijsglpjlcahxa.supabase.co https://api.stripe.com https://*.sentry.io https://*.ingest.sentry.io",
               "worker-src 'self' blob:",
               "object-src 'none'",

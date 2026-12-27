@@ -50,6 +50,7 @@ export async function POST(request: Request) {
                 stock: Number(newProductData.stock),
                 image: newProductData.image,
                 colors: newProductData.colors || [],
+                sizes: newProductData.sizes || [],
                 is_bestseller: newProductData.is_bestseller || false,
                 is_new: newProductData.is_new || false,
                 is_offer: newProductData.is_offer || false

@@ -57,9 +57,9 @@ export default function TermsAndConditions() {
                     </section>
 
                     <section>
-                        <h2 className="text-xl font-bold text-white mb-3 tracking-wide border-l-4 border-grecia-accent pl-4">6. SHIPPING & RISK TRANSFER</h2>
+                        <h2 className="text-xl font-bold text-white mb-3 tracking-wide border-l-4 border-grecia-accent pl-4">6. IN-STORE PICKUP</h2>
                         <p>
-                            Risk of loss transfers to the customer upon delivery to the carrier. The Company is not responsible for courier delays, lost packages marked delivered, incorrect addresses provided by the customer, or force majeure events.
+                            All purchases are for in-store pickup only at 359 Kearny Ave, Kearny, NJ 07032. The Company does not offer shipping or home delivery.
                         </p>
                     </section>
 
@@ -101,7 +101,7 @@ export default function TermsAndConditions() {
                     <section>
                         <h2 className="text-xl font-bold text-white mb-3 tracking-wide border-l-4 border-grecia-accent pl-4">12. DATA PRIVACY & PROTECTION POLICY</h2>
                         <p>
-                            The Company collects personal data including name, address, email, phone number, IP address, and transaction data solely for order processing, fraud prevention, legal compliance, and operational improvement. Data may be shared with payment processors, shipping carriers, or legal authorities when required. The Company does not sell personal data. Reasonable security safeguards are implemented, but no system is 100% secure.
+                            The Company collects personal data including name, address, email, phone number, IP address, and transaction data solely for order processing, fraud prevention, legal compliance, and operational improvement. Data may be shared with payment processors or legal authorities when required. The Company does not sell personal data. Reasonable security safeguards are implemented, but no system is 100% secure.
                         </p>
                     </section>
 

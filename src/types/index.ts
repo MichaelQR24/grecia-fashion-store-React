@@ -3,16 +3,22 @@ export interface Product {
     name: string;
     price: number;
     category: string;
+    description?: string;
     stock: number;
     image: string;
     colors?: string[];
     is_offer?: boolean;
     is_new?: boolean;
     is_bestseller?: boolean;
+    sizes?: string[];
+    /** Modelo referencial: no existe en la base de datos. */
+    is_sample?: boolean;
 }
 
 export interface CartItem extends Product {
     quantity: number;
+    size?: string;
+    color?: string;
 }
 
 /** Item del carrito enviado desde el frontend al API */

@@ -8,12 +8,12 @@ export default function Benefits() {
         {
             icon: "fas fa-heart",
             title: "Horma Perfecta",
-            description: "Nuestros diseños exclusivos, fajas y jeans Push-Up están creados para realzar tu belleza natural."
+            description: "Nuestros jeans colombianos están creados para realzar tu figura natural."
         },
         {
-            icon: "fas fa-truck-fast",
-            title: "Envíos Seguros",
-            description: "Despachos rápidos dentro de New Jersey y todo Estados Unidos con seguimiento."
+            icon: "fas fa-store",
+            title: "Recojo en Tienda",
+            description: "Consulta por WhatsApp y recoge tu jean en nuestra boutique de Kearny, New Jersey."
         },
         {
             icon: "fas fa-user-check",
