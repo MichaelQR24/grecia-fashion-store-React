@@ -17,9 +17,6 @@ import { useRouter } from 'next/navigation';
 interface UserProfile {
   full_name?: string;
   phone?: string;
-  birth_date?: string;
-  gender?: string;
-  language?: string;
 }
 
 interface UserAuth {
@@ -52,10 +49,7 @@ export default function UserDashboardClient({
   const [formDatos, setFormDatos] = useState({
         nombre: initialProfile?.full_name?.split(" ")[0] || "",
         apellido: initialProfile?.full_name?.split(" ").slice(1).join(" ") || "",
-        fecha_nacimiento: initialProfile?.birth_date || "",
-        genero: initialProfile?.gender || "Femenino",
-        telefono: initialProfile?.phone || "",
-        idioma: initialProfile?.language || "Español"
+        telefono: initialProfile?.phone || ""
   });
 
   const initialName = initialProfile?.full_name?.split(" ")[0] || "";
@@ -63,10 +57,7 @@ export default function UserDashboardClient({
   const hasChanges = 
      formDatos.nombre !== initialName ||
      formDatos.apellido !== initialLastName ||
-     formDatos.telefono !== (initialProfile?.phone || "") ||
-     formDatos.fecha_nacimiento !== (initialProfile?.birth_date || "") ||
-     formDatos.genero !== (initialProfile?.gender || "Femenino") ||
-     formDatos.idioma !== (initialProfile?.language || "Español");
+     formDatos.telefono !== (initialProfile?.phone || "");
 
   const firstnameChunk = formDatos.nombre.trim().split(" ")[0] || "";
   const lastnameChunk = formDatos.apellido.trim().split(" ")[0] || "";
@@ -79,21 +70,7 @@ export default function UserDashboardClient({
     setIsSaving(true);
     const fullName = `${formDatos.nombre} ${formDatos.apellido}`.trim();
     
-    const fullPayload = {
-        full_name: fullName,
-        phone: formDatos.telefono,
-        birth_date: formDatos.fecha_nacimiento,
-        gender: formDatos.genero,
-        language: formDatos.idioma
-    };
-
-    const basicPayload = { full_name: fullName, phone: formDatos.telefono };
-
-    let { error } = await supabase.from('profiles').update(fullPayload).eq('id', initialUser.id);
-    
-    if (error) {
-        ({ error } = await supabase.from('profiles').update(basicPayload).eq('id', initialUser.id));
-    }
+    const { error } = await supabase.from('profiles').update({ full_name: fullName, phone: formDatos.telefono }).eq('id', initialUser.id);
     if (error) {
         setIsSaving(false);
         toast.error("No se pudieron guardar tus datos. Inténtalo de nuevo.");
@@ -324,7 +301,6 @@ export default function UserDashboardClient({
                        <InputOscuro label="Correo Electrónico (No editable)" value={initialUser.email || ""} type="email" readOnly />
                     </div>
                     <InputOscuro label="Teléfono" value={formDatos.telefono} type="tel" onChange={(v: string) => setFormDatos({...formDatos, telefono: v})} />
-                    <InputOscuro label="Nacimiento" value={formDatos.fecha_nacimiento} type="date" onChange={(v: string) => setFormDatos({...formDatos, fecha_nacimiento: v})} />
                   </div>
 
                   <div className="flex gap-5 pt-8 border-t border-[#382B2E]">

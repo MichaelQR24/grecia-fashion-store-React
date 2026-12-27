@@ -14,7 +14,7 @@ import {
     Text,
 } from "@react-email/components";
 import * as React from "react";
-import { CONTACT_EMAIL } from "@/lib/storeConfig";
+import { whatsappUrl } from "@/lib/storeConfig";
 
 interface ReceiptEmailProps {
     customerName: string;
@@ -90,7 +90,7 @@ export const ReceiptEmail = ({
 
                     <Section style={footer}>
                         <Text style={footerText}>
-                            Si tienes alguna pregunta sobre tu pedido, no dudes en <Link href={`mailto:${CONTACT_EMAIL}`} style={footerLink}>contactarnos</Link>.
+                            Si tienes alguna pregunta sobre tu pedido, no dudes en <Link href={whatsappUrl('¡Hola, Grecia Fashion Store! Tengo una pregunta sobre mi pedido.')} style={footerLink}>contactarnos</Link>.
                         </Text>
                         <Text style={footerTextSmall}>
                             &copy; {new Date().getFullYear()} Grecia Fashion Store. Todos los derechos reservados.

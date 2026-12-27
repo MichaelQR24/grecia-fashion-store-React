@@ -27,6 +27,13 @@ export async function POST(request: Request) {
             password,
         });
 
+        if (error?.code === 'email_not_confirmed') {
+            return NextResponse.json(
+                { success: false, message: 'Falta confirmar tu correo. Abre el enlace que te enviamos y vuelve a intentarlo.' },
+                { status: 401 }
+            );
+        }
+
         if (error || !data.user) {
             return NextResponse.json(
                 { success: false, message: 'Credenciales inválidas o usuario inexistente.' },

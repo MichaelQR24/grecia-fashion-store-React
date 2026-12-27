@@ -5,6 +5,8 @@ import { Product } from "@/types";
 import { useProductStore } from "@/store/useProductStore";
 import Image from "next/image";
 import toast from "react-hot-toast";
+import { prepareImage } from "@/utils/prepareImage";
+import { isFeaturedCategory } from "@/lib/storeConfig";
 
 export default function InventoryManagement() {
     const { products, addProduct, updateProduct, deleteProduct } = useProductStore();
@@ -37,12 +39,18 @@ export default function InventoryManagement() {
     const [isNew, setIsNew] = useState(false);
     const [isBestseller, setIsBestseller] = useState(false);
 
-    const [isSuccess, setIsSuccess] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
+
+    const clearImage = () => {
+        setImageFile(null);
+        const fileInput = document.getElementById("image-upload-input") as HTMLInputElement | null;
+        if (fileInput) fileInput.value = "";
+    };
 
     // Precargar datos para Edición
     const handleEditClick = (product: Product) => {
         setEditingId(product.id);
+        clearImage();
         setName(product.name);
         setPrice(String(product.price));
         setCategory(product.category);
@@ -57,9 +65,8 @@ export default function InventoryManagement() {
 
     const handleCancelEdit = () => {
         setEditingId(null);
-        setName(""); setPrice(""); setStock(""); setImageFile(null); setSelectedColors([]); setSizes("");
+        setName(""); setPrice(""); setStock(""); clearImage(); setSelectedColors([]); setSizes("");
         setIsOffer(false); setIsNew(false); setIsBestseller(false);
-        setIsSuccess(false);
     };
 
     const toggleColor = (hex: string) => {
@@ -89,20 +96,26 @@ export default function InventoryManagement() {
     // Borrado Directo
     const handleDeleteClick = async (id: string, name: string) => {
         if (confirm(`¿Estás seguro que deseas eliminar permanentemente: ${name}?`)) {
-            await deleteProduct(id);
+            if (await deleteProduct(id)) {
+                toast.success("Prenda eliminada");
+                if (editingId === id) handleCancelEdit();
+            } else {
+                toast.error("No se pudo eliminar la prenda. Inténtalo de nuevo.");
+            }
         }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsUploading(true);
-        let finalImageUrl = "https://images.unsplash.com/photo-1550639525-c97d455acf70?ixlib=rb-4.0.3&w=687&q=80";
+        // Al editar sin foto nueva se conserva la anterior
+        let finalImageUrl = products.find(p => p.id === editingId)?.image ?? "";
 
         if (imageFile) {
-            const formData = new FormData();
-            formData.append("file", imageFile);
-
             try {
+                const formData = new FormData();
+                formData.append("file", await prepareImage(imageFile));
+
                 const res = await fetch("/api/upload", {
                     method: "POST",
                     body: formData,
@@ -111,16 +124,16 @@ export default function InventoryManagement() {
                 if (res.ok && data.success) {
                     finalImageUrl = data.imageUrl;
                 } else {
-                    toast.error(`Error Nube: ${data.message || "Fallo desconocido"}`);
+                    toast.error(data.message || "No se pudo subir la foto. La prenda no se guardó.");
+                    setIsUploading(false);
+                    return;
                 }
             } catch (error) {
                 console.error("Upload error", error);
-                toast.error("Error de red conectando con la API de subida.");
+                toast.error("No se pudo subir la foto. La prenda no se guardó.");
+                setIsUploading(false);
+                return;
             }
-        } else if (editingId) {
-            // Si estamos editando y no subimos foto nueva, conservar la foto vieja
-            const oldProduct = products.find(p => p.id === editingId);
-            if (oldProduct) finalImageUrl = oldProduct.image;
         }
 
         let success = false;
@@ -145,19 +158,8 @@ export default function InventoryManagement() {
         }
 
         if (success) {
-            setIsSuccess(true);
-            setTimeout(() => setIsSuccess(false), 3000);
-
-            // Si estábamos editando, salimos de modo edición tras éxito
-            if (editingId) setEditingId(null);
-
-            // Reset Form fields
-            setName(""); setPrice(""); setStock(""); setImageFile(null); setSelectedColors([]); setSizes("");
-            setIsOffer(false); setIsNew(false); setIsBestseller(false);
-
-            // Reset file input UI manually
-            const fileInput = document.getElementById("image-upload-input") as HTMLInputElement;
-            if (fileInput) fileInput.value = "";
+            toast.success(editingId ? "Prenda actualizada" : "Prenda añadida al catálogo");
+            handleCancelEdit();
         } else {
             toast.error("No tienes permisos de escritura en la Base de Datos o hubo un error.");
         }
@@ -200,13 +202,6 @@ export default function InventoryManagement() {
                             )}
                         </div>
 
-                        {isSuccess && (
-                            <div className="mb-8 bg-green-950/20 border-l-2 border-green-500/50 text-green-400/90 p-4 text-xs tracking-wider flex items-center animate-fade-in-up">
-                                <i className="fas fa-check mr-3"></i>
-                                {editingId ? 'Prenda actualizada con éxito' : 'Nueva prenda añadida a la colección'}
-                            </div>
-                        )}
-
                         <form onSubmit={handleSubmit} className="space-y-6">
                             <div>
                                 <label className="block text-[10px] uppercase font-bold text-gray-500 tracking-widest mb-2">Nombre de la Prenda</label>
@@ -220,14 +215,14 @@ export default function InventoryManagement() {
                                     <label className="block text-[10px] uppercase font-bold text-gray-500 tracking-widest mb-2">Precio USD</label>
                                     <div className="relative">
                                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">$</span>
-                                        <input type="number" value={price} onChange={e => setPrice(e.target.value)} required step="0.01"
+                                        <input type="number" value={price} onChange={e => setPrice(e.target.value)} required min="0" step="0.01"
                                             className="w-full bg-[#111] border border-gray-800 text-white pl-8 pr-3 py-3 text-sm focus:border-grecia-accent/50 focus:bg-[#151515] outline-none transition"
                                             placeholder="0.00" />
                                     </div>
                                 </div>
                                 <div>
                                     <label className="block text-[10px] uppercase font-bold text-gray-500 tracking-widest mb-2">Unidades (Stock)</label>
-                                    <input type="number" value={stock} onChange={e => setStock(e.target.value)} required
+                                    <input type="number" value={stock} onChange={e => setStock(e.target.value)} required min="0"
                                         className="w-full bg-[#111] border border-gray-800 text-white px-4 py-3 text-sm focus:border-grecia-accent/50 focus:bg-[#151515] outline-none transition"
                                         placeholder="10" />
                                 </div>
@@ -298,6 +293,9 @@ export default function InventoryManagement() {
                                     className="w-full bg-[#111] border border-gray-800 text-white px-4 py-3 text-sm focus:border-grecia-accent/50 focus:bg-[#151515] outline-none transition placeholder-gray-700"
                                     placeholder="Selecciona o escribe..."
                                 />
+                                {category.trim() && !isFeaturedCategory(category) && (
+                                    <p className="text-xs text-[#FFC107] mt-2">Por ahora la tienda solo muestra categorías que empiezan con &quot;Jean&quot;.</p>
+                                )}
                                 <datalist id="category-options">
                                     <option value="Jeans Levanta Cola" />
                                     <option value="Control y Moldeo" />
@@ -342,7 +340,7 @@ export default function InventoryManagement() {
                                 </label>
                                 <div className="relative group">
                                     <input
-                                        id="image-upload-input" type="file" accept="image/*"
+                                        id="image-upload-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif" required={!editingId}
                                         onChange={e => {
                                             if (e.target.files && e.target.files[0]) {
                                                 setImageFile(e.target.files[0]);

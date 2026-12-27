@@ -8,6 +8,7 @@ import { useCartStore } from "@/store/useCartStore";
 import CartSidebar from "@/components/cart/CartSidebar";
 import { createClient } from "@/utils/supabase/client";
 import { usePathname } from "next/navigation";
+import toast from "react-hot-toast";
 import { FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/storeConfig";
 
 export default function Header() {
@@ -27,6 +28,12 @@ export default function Header() {
     // Inicializar Zustands globales al montar la App
     useAuthStore.getState().initialize();
     useProductStore.getState().initialize();
+
+    // La vuelta de Google o del enlace de confirmación avisa así si falló
+    if (new URLSearchParams(window.location.search).get("error")) {
+      toast.error("No pudimos iniciar tu sesión. Inténtalo de nuevo.");
+      window.history.replaceState(null, "", window.location.pathname);
+    }
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -78,10 +85,6 @@ export default function Header() {
         setLoginError(data.message || "Credenciales incorrectas.");
         return;
       }
-
-      // Login exitoso — sincronizar sesión del SDK con la cookie ya creada por el servidor
-      const supabase = createClient();
-      await supabase.auth.signInWithPassword({ email, password });
 
       setUserRole(data.role);
       setLoginModalOpen(false);
