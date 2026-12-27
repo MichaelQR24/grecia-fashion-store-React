@@ -57,7 +57,7 @@ export function isFeaturedCategory(category: string): boolean {
     return category.trim().toLowerCase().startsWith(FEATURED_CATEGORY_PREFIX);
 }
 
-/** Las fotos antiguas de Unsplash se ocultan, salvo en los productos de ejemplo de la vista previa. */
+/** Las fotos antiguas de Unsplash se ocultan, salvo en los modelos referenciales. */
 export function hasPhoto(product: { image: string; is_sample?: boolean }): boolean {
     return !!product.image && (!!product.is_sample || !product.image.startsWith('https://images.unsplash.com/'));
 }

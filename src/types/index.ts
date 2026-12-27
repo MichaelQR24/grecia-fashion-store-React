@@ -11,7 +11,7 @@ export interface Product {
     is_new?: boolean;
     is_bestseller?: boolean;
     sizes?: string[];
-    /** Producto de ejemplo: solo existe en la vista previa, no en la base de datos. */
+    /** Modelo referencial: no existe en la base de datos. */
     is_sample?: boolean;
 }
 

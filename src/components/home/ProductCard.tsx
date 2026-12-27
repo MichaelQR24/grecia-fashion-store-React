@@ -43,6 +43,11 @@ export default function ProductCard({ product, onZoom }: { product: Product; onZ
                                 ÚLTIMAS {product.stock}
                             </div>
                         )}
+                        {product.is_sample && (
+                            <div className="bg-black/80 text-white text-[11px] font-medium px-3 py-1 rounded-full">
+                                Modelo referencial
+                            </div>
+                        )}
                         {product.is_bestseller && (
                             <div className="bg-[#DDA7A5]/90 backdrop-blur-md text-black text-[9px] font-bold px-4 py-1.5 uppercase tracking-[0.15em] shadow-[0_5px_15px_rgba(221,167,165,0.4)] rounded-full flex items-center">
                                 <i className="fas fa-crown text-black/70 mr-1.5"></i> Best Seller

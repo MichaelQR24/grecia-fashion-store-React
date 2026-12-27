@@ -3,13 +3,14 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useProductStore } from "@/store/useProductStore";
-import { Product } from "@/types";
 import ProductCard from "@/components/home/ProductCard";
-import { isFeaturedCategory } from "@/lib/storeConfig";
+import { SAMPLE_PRODUCTS } from "@/lib/sampleProducts";
+import { hasPhoto, isFeaturedCategory } from "@/lib/storeConfig";
 
-export default function Store({ sampleProducts }: { sampleProducts?: Product[] }) {
-    const { products: allProducts, isLoaded } = useProductStore();
-    const products = sampleProducts ?? allProducts.filter(p => isFeaturedCategory(p.category));
+export default function Store() {
+    const { products: allProducts } = useProductStore();
+    // Primero los jeans cargados desde el panel; los productos antiguos (sin foto propia) no se muestran
+    const products = [...allProducts.filter(p => isFeaturedCategory(p.category) && hasPhoto(p)), ...SAMPLE_PRODUCTS];
     const [activeCategory, setActiveCategory] = useState<string>("Ver Todo");
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
@@ -34,11 +35,11 @@ export default function Store({ sampleProducts }: { sampleProducts?: Product[] }
                     </h2>
                 </div>
 
-                {/* Filtro de Categorías */}
-                {sampleProducts && (
-                    <p className="text-center text-xs text-gray-400 mb-10">Vista previa con productos de ejemplo. Fotos de Unsplash.</p>
+                {SAMPLE_PRODUCTS.length > 0 && (
+                    <p className="text-center text-sm text-gray-300 mb-10">Modelos y fotos referenciales. Consulta disponibilidad por WhatsApp.</p>
                 )}
 
+                {/* Filtro de Categorías */}
                 {categories.length > 2 && <div className="flex flex-wrap justify-center gap-2 mb-16 max-w-4xl mx-auto">
                     {categories.map(cat => (
                         <button
@@ -53,10 +54,6 @@ export default function Store({ sampleProducts }: { sampleProducts?: Product[] }
                         </button>
                     ))}
                 </div>}
-
-                {!sampleProducts && isLoaded && products.length === 0 && (
-                    <p className="text-center text-gray-400">Muy pronto verás aquí nuestros jeans. Mientras tanto, escríbenos por WhatsApp.</p>
-                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
                     {filteredProducts.map((product) => (
